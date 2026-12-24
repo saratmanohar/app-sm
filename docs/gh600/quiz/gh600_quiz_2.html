@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Agentic AI Quiz</title>
+
+<style>
+    body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: #f5f7fa;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        min-height: 100vh;
+    }
+
+    #quiz-container {
+        background: #ffffff;
+        width: 90%;
+        max-width: 700px;
+        margin-top: 40px;
+        padding: 30px;
+        border-radius: 14px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 25px;
+        font-size: 28px;
+        color: #333;
+    }
+
+    .question {
+        font-size: 22px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #222;
+    }
+
+    .option {
+        background: #f9fafc;
+        padding: 12px 15px;
+        border-radius: 10px;
+        margin: 10px 0;
+        border: 1px solid #e3e6ea;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .option:hover {
+        background: #eef2f7;
+        border-color: #d0d7df;
+    }
+
+    input[type="radio"], input[type="checkbox"] {
+        transform: scale(1.3);
+        cursor: pointer;
+    }
+
+    #feedback {
+        margin-top: 20px;
+        font-size: 18px;
+        font-weight: 600;
+        padding: 12px;
+        border-radius: 10px;
+        display: none;
+    }
+
+    #feedback.correct {
+        background: #e6f9e6;
+        color: #2e7d32;
+        border: 1px solid #b6e2b6;
+    }
+
+    #feedback.incorrect {
+        background: #fdeaea;
+        color: #c62828;
+        border: 1px solid #f5b5b5;
+    }
+
+    button {
+        padding: 12px 22px;
+        font-size: 17px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.2s;
+        margin-top: 20px;
+    }
+
+    #submit-btn {
+        background: #0078ff;
+        color: white;
+        display: none;
+    }
+
+    #submit-btn:hover {
+        background: #005fcc;
+    }
+
+    #next-btn {
+        background: #4caf50;
+        color: white;
+        display: none;
+    }
+
+    #next-btn:hover {
+        background: #3e8e41;
+    }
+
+    @media (max-width: 600px) {
+        .question { font-size: 20px; }
+        .option { font-size: 16px; }
+        button { width: 100%; }
+    }
+</style>
+</head>
+
+<body>
+
+<div id="quiz-container">
+    <h2>Agentic AI Quiz[2]</h2>
+
+    <div id="question" class="question"></div>
+    <div id="options"></div>
+
+    <button id="submit-btn" onclick="checkMultiAnswer()">Submit Answer</button>
+
+    <div id="feedback"></div>
+
+    <button id="next-btn" onclick="nextQuestion()">Next</button>
+</div>
+
+<script>
+const quiz = [
+    // =========================================================================
+    // Domain 1: Prepare agent architecture and SDLC processes (Q1 - Q10)
+    // =========================================================================
+    {
+        q: "1. In a GitHub-based agentic SDLC, what does treating GitHub as the 'system of record and control plane' primarily ensure?",
+        options: [
+            "Agents can bypass pull request reviews to speed up deployments",
+            "All agent-generated changes, plans, and approvals are tracked, auditable, and governed through native GitHub workflows",
+            "Agents store their internal model weights inside Git repositories",
+            "Developers no longer need branch protection rules",
+            "All CI/CD pipelines are replaced by autonomous prompts"
+        ],
+        correct: [1],
+        explanation: "Using GitHub as the system of record and control plane ensures every agent action—commits, PRs, reviews, and workflow runs—is traceable, inspectable, and governed by repository policies."
+    },
+    {
+        q: "2. Under the 'contributor model' for agent-generated work in GitHub, how should an AI coding agent's output be treated?",
+        options: [
+            "As trusted production code that merges automatically on commit",
+            "As an untrusted external artifact that cannot be committed to Git",
+            "Like a human contributor's work, subject to pull requests, automated checks, CODEOWNERS reviews, and branch rules",
+            "As a read-only suggestion that must be manually retyped by a developer",
+            "As an administrative override that bypasses status checks"
+        ],
+        correct: [2],
+        explanation: "The contributor model treats agents like human team members: they work on branches, open pull requests, and pass the same automated tests, security scans, and human reviews."
+    },
+    {
+        q: "3. Which of the following are common anti-patterns when integrating AI agents into an SDLC workflow? (Select all that apply)",
+        options: [
+            "Granting an agent broad write access to the default branch without PR governance",
+            "Separating the planning phase from the execution phase",
+            "Giving an agent vague, open-ended goals with no defined success criteria",
+            "Allowing unreviewed agent actions to trigger production deployments",
+            "Logging agent plans as inspectable workflow artifacts"
+        ],
+        correct: [0, 2, 3],
+        explanation: "Direct default-branch writes, vague objectives, and unreviewed production deployments are major anti-patterns. Separating planning from execution and logging artifacts are best practices."
+    },
+    {
+        q: "4. Why is it a best practice to configure an agent's planning phase to be distinct from its execution phase?",
+        options: [
+            "It eliminates the need for unit tests",
+            "It allows the plan to be validated, inspected, and approved before any repository or environment changes occur",
+            "It reduces the number of Git branches created",
+            "It forces the agent to use only local memory",
+            "It prevents the agent from calling any external tools during the entire lifecycle"
+        ],
+        correct: [1],
+        explanation: "Decoupling planning from execution lets humans or automated validators review a structured plan and catch errors or scope creep before the agent modifies code or infrastructure."
+    },
+    {
+        q: "5. You want an agent to propose a refactoring plan and wait for engineering sign-off before modifying files. Which combination of GitHub controls best enforces this?",
+        options: [
+            "A structured plan output posted to an issue/PR combined with a GitHub Actions environment protection gate requiring manual approval",
+            "Disabling all branch protection rules on main",
+            "Running the agent locally on a developer's laptop with admin tokens",
+            "Using a cron job that merges any branch created by the agent after 5 minutes",
+            "Embedding the plan inside a binary file"
+        ],
+        correct: [0],
+        explanation: "Outputting a structured plan as a readable artifact or comment and gating the execution job behind a GitHub Actions environment with required reviewers prevents unapproved actions."
+    },
+    {
+        q: "6. Which elements should be explicitly defined before assigning an SDLC task to an autonomous agent? (Select all that apply)",
+        options: [
+            "Expected inputs and context boundaries",
+            "Structured output format and target artifacts",
+            "Measurable success criteria and acceptance checks",
+            "The exact internal neural network weights of the LLM",
+            "Allowed actions and stopping conditions"
+        ],
+        correct: [0, 1, 2, 4],
+        explanation: "Clear inputs, structured outputs, measurable success criteria, and explicit boundaries/stopping conditions keep agent behavior predictable and verifiable."
+    },
+    {
+        q: "7. How can teams configure human intervention for autonomous agents without significantly slowing down software delivery?",
+        options: [
+            "Require manual approval for every single line of code generated",
+            "Remove all human reviews and rely solely on agent self-evaluation",
+            "Use risk-based checkpoints—automating low-risk checks and reserving human approval for high-impact or irreversible changes",
+            "Run agents only once a month during scheduled maintenance windows",
+            "Disable CI workflows so PRs can be merged faster"
+        ],
+        correct: [2],
+        explanation: "Risk-based human-in-the-loop checkpoints preserve delivery velocity by automating routine verification while focusing human judgment on high-risk decisions."
+    },
+    {
+        q: "8. Which GitHub features directly support Pull Request governance for agent-generated code? (Select all that apply)",
+        options: [
+            "CODEOWNERS files",
+            "Repository rulesets and branch protection rules",
+            "Pull request templates",
+            "Required status checks (CI/CD and security scans)",
+            "GitHub Gists"
+        ],
+        correct: [0, 1, 2, 3],
+        explanation: "CODEOWNERS, rulesets/branch protection, PR templates, and required status checks enforce consistent governance on both human and agent-opened PRs."
+    },
+    {
+        q: "9. What is the primary purpose of configuring an agent to emit inspectable artifacts within standard development tooling?",
+        options: [
+            "To increase repository storage usage",
+            "To provide observability into the agent's reasoning, plans, tool calls, and outputs for debugging and auditing",
+            "To hide intermediate steps from developers",
+            "To bypass GitHub Actions log retention limits",
+            "To replace version control history"
+        ],
+        correct: [1],
+        explanation: "Inspectable artifacts (plans, logs, diffs, test reports) make autonomous behavior transparent so teams can debug failures and audit decisions."
+    },
+    {
+        q: "10. In a multi-job GitHub Actions workflow where Job 1 generates a plan and Job 2 executes it, how should the plan be passed reliably between jobs?",
+        options: [
+            "By relying on the agent's conversational memory across separate runners",
+            "By passing structured job outputs or uploading/downloading versioned workflow artifacts",
+            "By hardcoding the plan in the repository README",
+            "By emailing the plan to the repository administrator",
+            "By storing the plan in a temporary /tmp file on Job 1's runner"
+        ],
+        correct: [1],
+        explanation: "GitHub Actions runners are ephemeral; passing structured outputs or uploading/downloading workflow artifacts ensures reliable, auditable cross-job handoffs."
+    },
+
+    // =========================================================================
+    // Domain 2: Implement tool use and environment interaction (Q11 - Q24)
+    // =========================================================================
+    {
+        q: "11. What is the primary role of the Model Context Protocol (MCP) in an agentic AI system?",
+        options: [
+            "To train foundation models on private GitHub repositories",
+            "To provide a standardized protocol for connecting AI agents to external tools, data sources, and services",
+            "To replace Git as the version control system",
+            "To encrypt local IDE themes",
+            "To compile source code into container images"
+        ],
+        correct: [1],
+        explanation: "MCP standardizes how agents discover and invoke external tools, APIs, and data sources without needing bespoke integrations for every tool."
+    },
+    {
+        q: "12. An enterprise wants to ensure developers only connect GitHub Copilot agents to vetted, organization-approved MCP servers. Which controls should they configure? (Select all that apply)",
+        options: [
+            "MCP registries",
+            "MCP allow lists",
+            "Disabling all GitHub Actions workflows",
+            "Least-privilege tool permissions for each approved server",
+            "Publicly exposing all internal APIs without authentication"
+        ],
+        correct: [0, 1, 3],
+        explanation: "MCP registries, allow lists, and least-privilege tool permissions ensure agents only access approved servers and only perform permitted operations."
+    },
+    {
+        q: "13. When configuring a GitHub remote MCP server for an agent, what is a key advantage over running a local MCP server on each developer's machine?",
+        options: [
+            "It requires no authentication",
+            "It centralizes hosting, governance, access control, and updates without requiring local environment setup",
+            "It allows the agent to bypass repository permissions",
+            "It works completely offline without internet access",
+            "It automatically grants organization owner privileges"
+        ],
+        correct: [1],
+        explanation: "Remote MCP servers centralize management, security policies, authentication, and versioning across teams and CI environments."
+    },
+    {
+        q: "14. You are configuring an agent to triage issues and open fix PRs in a specific microservice repository. How should you scope its execution context?",
+        options: [
+            "Grant organization-wide admin access to all repositories",
+            "Scope the agent's token and permissions to the specific repository and branch-based operations (e.g., contents: write, pull-requests: write)",
+            "Give the agent read-only access and expect it to push commits",
+            "Use a personal access token (PAT) with full repo and delete_repo scopes",
+            "Allow the agent to modify workflow files in .github/workflows without restriction"
+        ],
+        correct: [1],
+        explanation: "Scoping to the specific repository with minimal required permissions (like contents and pull-requests) enforces least privilege and limits blast radius."
+    },
+    {
+        q: "15. Why should an agent operating in a repository use branch-based scope rather than committing directly to the default branch?",
+        options: [
+            "Git does not support committing to the default branch from automation",
+            "Branch-based scope isolates agent changes, enabling CI checks, diffs, and human review via a Pull Request before merge",
+            "Branches automatically fix syntax errors",
+            "Branch-based scope removes the need for commit messages",
+            "It prevents other developers from viewing the agent's code"
+        ],
+        correct: [1],
+        explanation: "Working on dedicated feature/fix branches isolates changes and routes them through standard PR checks and reviews before affecting the default branch."
+    },
+    {
+        q: "16. When invoking an AI agent inside a GitHub Actions CI workflow, which practices improve safety and reliability? (Select all that apply)",
+        options: [
+            "Defining explicit workflow permissions (e.g., minimal GITHUB_TOKEN scopes)",
+            "Setting execution timeouts and step/iteration limits",
+            "Passing untrusted user input directly into shell commands without sanitization",
+            "Using pinned action versions and controlled runner environments",
+            "Validating agent outputs before downstream deployment steps"
+        ],
+        correct: [0, 1, 3, 4],
+        explanation: "Minimal token scopes, timeouts/iteration limits, pinned environments, and output validation protect CI pipelines; unsanitized shell interpolation creates command injection risks."
+    },
+    {
+        q: "17. An agent encounters a transient HTTP 429 (Rate Limit) error while calling an external API tool. What is the most appropriate error-handling strategy?",
+        options: [
+            "Immediately delete the repository branch and exit with success",
+            "Retry indefinitely in a tight loop with zero delay",
+            "Implement bounded retries with exponential backoff and jitter, escalating if retries are exhausted",
+            "Ignore the error and fabricate the API response",
+            "Switch to a random unrelated tool"
+        ],
+        correct: [2],
+        explanation: "Bounded retries with exponential backoff handle transient failures gracefully without causing retry storms, and escalation ensures failures are surfaced when unresolved."
+    },
+    {
+        q: "18. During a multi-step file modification task, an agent fails on step 4 of 5 after partially updating three configuration files. What mechanism should be in place?",
+        options: [
+            "Leave the repository in a half-modified state and merge the PR",
+            "A rollback mechanism (such as reverting the working tree or discarding the temporary branch) and clear failure reporting",
+            "Disable error logging so the workflow appears green",
+            "Ask the agent to guess the missing step without checking the error",
+            "Force-push over the main branch"
+        ],
+        correct: [1],
+        explanation: "Safe execution paths require rollback mechanisms to restore a clean state on partial failure, preventing corrupted commits or broken branches."
+    },
+    {
+        q: "19. When should an autonomous agent trigger an escalation path to a human developer? (Select all that apply)",
+        options: [
+            "When it exhausts its maximum retry or iteration budget without resolving a test failure",
+            "When it encounters ambiguous requirements that could break public APIs",
+            "When it successfully formats a Markdown file",
+            "When a required tool or permission is blocked by policy",
+            "When it detects a potential security vulnerability outside its authorized scope"
+        ],
+        correct: [0, 1, 3, 4],
+        explanation: "Agents should escalate when stuck, facing ambiguity, blocked by permissions/policies, or encountering out-of-scope security issues."
+    },
+    {
+        q: "20. How is traceability and accountability best implemented for actions taken by an agent in GitHub?",
+        options: [
+            "Running all agents under a single shared personal developer account",
+            "Using dedicated bot/app identities, structured audit logs, linked issues/PRs, and signed or attributed commits",
+            "Deleting workflow logs immediately after execution",
+            "Avoiding commit messages on automated changes",
+            "Storing tool call traces only in volatile RAM"
+        ],
+        correct: [1],
+        explanation: "Dedicated bot/app identities, attributed commits, linked issues/PRs, and retained logs provide clear accountability for every agent action."
+    },
+    {
+        q: "21. Before adding a new tool to an agent's configuration, what should you evaluate first?",
+        options: [
+            "Whether the tool has the most parameters available",
+            "Whether the tool is strictly necessary for the task, what side effects it has, and what minimum permissions it requires",
+            "Whether the tool can bypass all rate limits",
+            "Whether the tool can be used to access unrelated repositories",
+            "Whether the tool outputs unstructured binary blobs"
+        ],
+        correct: [1],
+        explanation: "Tool selection should follow necessity and least privilege: only expose tools required for the task, understand their side effects, and restrict their permissions."
+    },
+    {
+        q: "22. An agent is tasked with running tests in a repository that requires specific Node.js versions and environment variables. How should you handle these environment-specific constraints?",
+        options: [
+            "Expect the agent to install arbitrary packages globally from the internet at runtime",
+            "Configure a deterministic execution environment (e.g., Copilot setup steps, devcontainers, or CI workflow setup) with required runtimes and scoped secrets",
+            "Skip running tests whenever an environment mismatch occurs",
+            "Hardcode production secrets in the agent's system prompt",
+            "Ask the agent to rewrite the application in Python"
+        ],
+        correct: [1],
+        explanation: "Deterministic setup steps (such as Copilot setup steps or devcontainers) ensure the agent operates in a reproducible environment with proper dependencies and securely injected variables."
+    },
+    {
+        q: "23. What is a major risk of exposing too many unnecessary tools to a single agent?",
+        options: [
+            "The agent will run faster due to having more choices",
+            "Increased context window overhead, higher likelihood of tool misuse/selection errors, and a larger security attack surface",
+            "GitHub Actions will automatically disable the repository",
+            "The agent will stop using MCP",
+            "The agent will no longer be able to read files"
+        ],
+        correct: [1],
+        explanation: "Tool bloat degrades tool-selection accuracy, consumes context tokens with tool schemas, and unnecessarily expands the security blast radius."
+    },
+    {
+        q: "24. Which of the following actions can a properly scoped autonomous coding agent perform in GitHub? (Select all that apply)",
+        options: [
+            "Create a new feature or fix branch",
+            "Commit code changes and run automated tests",
+            "Open a pull request with a summary of changes and verification results",
+            "Bypass mandatory organization-level security rulesets",
+            "Respond to pull request review comments with updated commits"
+        ],
+        correct: [0, 1, 2, 4],
+        explanation: "Scoped coding agents can create branches, commit changes, run tests, open PRs, and iterate on review feedback, but must never bypass mandatory security rulesets."
+    },
+
+    // =========================================================================
+    // Domain 3: Manage memory, state, and execution (Q25 - Q32)
+    // =========================================================================
+    {
+        q: "25. Which type of agent memory is best suited for holding the immediate conversation turns and intermediate tool outputs of a single task run?",
+        options: [
+            "Short-term (working) memory",
+            "Cold archival storage",
+            "Global organization audit logs",
+            "Static binary assets",
+            "DNS cache"
+        ],
+        correct: [0],
+        explanation: "Short-term (working) memory holds the active context, recent messages, and immediate tool results needed for the current execution."
+    },
+    {
+        q: "26. When should an agent rely on external memory (such as repository files, GitHub Issues, or a knowledge store) instead of keeping everything in its prompt context?",
+        options: [
+            "Never; everything should always be kept in the prompt window",
+            "When information must persist across sessions, be shared with humans or other agents, or exceeds the active context window",
+            "Only when the agent has no internet access",
+            "Only for temporary loop counters",
+            "When you want to prevent humans from reading the agent's state"
+        ],
+        correct: [1],
+        explanation: "External memory provides durability, shareability, and scalability beyond a single context window or ephemeral session."
+    },
+    {
+        q: "27. Why is it important to define memory expiration, pruning, and reset rules for an agent?",
+        options: [
+            "To prevent context window overflow, reduce token costs, and avoid stale or irrelevant information from degrading reasoning",
+            "To make sure the agent forgets its core safety guardrails",
+            "To delete Git commit history automatically",
+            "To force the agent to restart every 10 seconds",
+            "To disable tool calling"
+        ],
+        correct: [0],
+        explanation: "Pruning and expiration rules keep working memory focused on task-relevant facts, preventing noise, token bloat, and stale-context errors."
+    },
+    {
+        q: "28. What is 'context drift' during extended agent execution?",
+        options: [
+            "A Git merge conflict between two branches",
+            "The gradual divergence of an agent's actions or assumptions from the original goal, constraints, or prior decisions over long runs",
+            "A network latency spike when calling an MCP server",
+            "The automatic upgrading of a GitHub Actions runner OS",
+            "A syntax error in a YAML workflow file"
+        ],
+        correct: [1],
+        explanation: "Context drift occurs when long execution chains cause an agent to lose track of original objectives, constraints, or earlier decisions."
+    },
+    {
+        q: "29. Which strategies help an agent resume work after an interruption without repeating completed steps or diverging from prior decisions? (Select all that apply)",
+        options: [
+            "Persisting task progress, checkpoints, and key decisions as durable artifacts (e.g., structured state files, PR checklists, or issue comments)",
+            "Re-reading the latest persisted state and repository diff before taking the next action",
+            "Starting from scratch with an empty prompt every time",
+            "Recording completed step IDs and outputs in a versioned state store",
+            "Ignoring prior commits on the working branch"
+        ],
+        correct: [0, 1, 3],
+        explanation: "Durable checkpoints, reading current repo/state diffs, and tracking completed steps allow idempotent resumption without duplicated work or drift."
+    },
+    {
+        q: "30. How can you detect and correct context drift during a long-running agent workflow?",
+        options: [
+            "Remove all constraints so the agent can improvise freely",
+            "Periodically validate the agent's current plan and diff against the original specification, success criteria, and durable checkpoints",
+            "Increase the model temperature to maximum",
+            "Disable all logging",
+            "Allow the agent to overwrite its own success criteria"
+        ],
+        correct: [1],
+        explanation: "Periodic checkpoint validation against the original specification and success criteria catches drift early and re-anchors the agent."
+    },
+    {
+        q: "31. Two tools used by an agent read from different sources—one reads the live repository branch and another reads a cached index from 24 hours ago. What risk does this create?",
+        options: [
+            "Faster execution with no downsides",
+            "Stale and conflicting context, leading the agent to make invalid edits or hallucinate file states",
+            "Automatic resolution of merge conflicts",
+            "Improved memory compression",
+            "Reduced API authentication requirements"
+        ],
+        correct: [1],
+        explanation: "Mixing live state with stale cached indices creates conflicting context, causing the agent to reference outdated code or overwrite recent changes."
+    },
+    {
+        q: "32. Which practices ensure continuity of agent memory and state across different tools and environments? (Select all that apply)",
+        options: [
+            "Using a shared, versioned source of truth (such as Git commits, PR descriptions, or structured workflow artifacts)",
+            "Scoping retrieved memory strictly to task-relevant data",
+            "Invalidating or refreshing cached context whenever the underlying branch or state changes",
+            "Storing critical state only in local browser cookies",
+            "Standardizing state schemas passed between tools"
+        ],
+        correct: [0, 1, 2, 4],
+        explanation: "A shared source of truth, task-scoped retrieval, cache invalidation, and standardized schemas prevent stale or conflicting state across environments."
+    },
+
+    // =========================================================================
+    // Domain 4: Perform evaluation, error analysis, and tuning (Q33 - Q42)
+    // =========================================================================
+    {
+        q: "33. Which of the following are examples of quantitative evaluation signals for an AI coding agent? (Select all that apply)",
+        options: [
+            "Unit and integration test pass rate",
+            "Static analysis and security scan findings count (e.g., CodeQL alerts)",
+            "Task completion time and token/tool-call cost",
+            "A reviewer's subjective impression of how 'clean' the PR description reads",
+            "First-pass PR merge rate without rework"
+        ],
+        correct: [0, 1, 2, 4],
+        explanation: "Test pass rates, scan alert counts, latency/cost, and merge rates are objective quantitative metrics; subjective readability impressions are qualitative."
+    },
+    {
+        q: "34. Why should teams combine automated scanning tools (such as linters, SAST, secret scanners, and dependency checkers) with qualitative reviews when evaluating agents?",
+        options: [
+            "Automated tools catch objective defects, policy violations, and vulnerabilities at scale, while qualitative reviews assess architectural fit and maintainability",
+            "Automated tools can replace all human architectural decisions",
+            "Qualitative reviews are faster than linters",
+            "Automated scanners only work on Markdown files",
+            "Combining them eliminates the need for unit tests"
+        ],
+        correct: [0],
+        explanation: "Automated scanners provide fast, repeatable quantitative signals for correctness and security, while qualitative review ensures alignment with design intent and maintainability."
+    },
+    {
+        q: "35. An agent generates code that compiles and passes existing unit tests, but it violates the team's architectural layering rules and introduces a subtle logic flaw. What does this indicate about your evaluation setup?",
+        options: [
+            "The agent is working perfectly and needs no tuning",
+            "The evaluation criteria are misaligned with full development intent and need stronger architectural checks, edge-case tests, or review rubrics",
+            "Unit tests should be removed",
+            "The agent should be given admin permissions",
+            "GitHub Actions is malfunctioning"
+        ],
+        correct: [1],
+        explanation: "Passing narrow tests while violating architecture or logic shows a gap between evaluation signals and true development intent."
+    },
+    {
+        q: "36. During root-cause analysis of a failed agent run, you inspect the execution trace and see the agent correctly diagnosed the bug in its plan, but passed malformed JSON arguments to the file-edit tool. How should you classify this root cause?",
+        options: [
+            "Reasoning error",
+            "Tool misuse / tool invocation error",
+            "Network outage",
+            "Repository permission revocation",
+            "Merge conflict"
+        ],
+        correct: [1],
+        explanation: "The reasoning/plan was sound, but the failure occurred in formatting the tool call—classifying it as a tool misuse/invocation error."
+    },
+    {
+        q: "37. Which artifacts are most useful when performing root-cause analysis on an agent failure? (Select all that apply)",
+        options: [
+            "Execution logs and step-by-step tool call traces",
+            "The agent's generated plan and intermediate reasoning artifacts",
+            "Workflow run outputs, test logs, and scanner reports",
+            "Git diffs and commit history from the agent's branch",
+            "The developer's desktop wallpaper"
+        ],
+        correct: [0, 1, 2, 3],
+        explanation: "Logs, tool traces, plans, test/scanner outputs, and Git diffs together reveal whether a failure stemmed from reasoning, tooling, or environment issues."
+    },
+    {
+        q: "38. An agent repeatedly fails to build a project because it assumes a deprecated CLI flag that was removed in the repo's current framework version. What is the most targeted way to tune the agent?",
+        options: [
+            "Give the agent access to more unrelated MCP servers",
+            "Update custom instructions (e.g., copilot-instructions.md) or repository documentation with the exact build commands and framework version constraints",
+            "Disable the build step in CI",
+            "Increase the retry count to 100",
+            "Remove the agent's read access to package.json"
+        ],
+        correct: [1],
+        explanation: "Revising custom instructions and grounding the agent with accurate build commands directly fixes context/instruction gaps."
+    },
+    {
+        q: "39. You notice an agent frequently gets distracted by unrelated files in a large monorepo and hits its token limit before finishing edits. Which tuning actions are most effective? (Select all that apply)",
+        options: [
+            "Refine memory and context scoping so the agent only loads relevant directories or files",
+            "Tighten tool usage constraints (e.g., targeted search/read patterns instead of full-repo dumps)",
+            "Break large tasks into smaller, well-scoped subtasks",
+            "Grant the agent write access to all repositories in the organization",
+            "Remove all success criteria"
+        ],
+        correct: [0, 1, 2],
+        explanation: "Scoping memory/context, tightening tool usage, and decomposing tasks directly address context overload in large monorepos."
+    },
+    {
+        q: "40. When classifying agent failure root causes, which three primary categories are standard to distinguish?",
+        options: [
+            "Hardware, firmware, and BIOS errors",
+            "Reasoning errors, tool misuse, and context or environment issues",
+            "Frontend, backend, and database errors",
+            "Billing, licensing, and marketing errors",
+            "Syntax, spelling, and punctuation errors"
+        ],
+        correct: [1],
+        explanation: "Distinguishing between reasoning errors, tool misuse, and context/environment issues directs you to the right fix (prompts/instructions vs. tool schemas vs. environment/memory)."
+    },
+    {
+        q: "41. After revising an agent's custom instructions to fix a recurring error, what should you do next to verify the tuning?",
+        options: [
+            "Deploy the updated instructions immediately to all production repositories without testing",
+            "Re-run the agent against a representative evaluation suite or historical failure cases and compare quantitative/qualitative metrics",
+            "Delete all previous evaluation logs",
+            "Assume the fix worked if the first prompt looks plausible",
+            "Disable automated security scanning"
+        ],
+        correct: [1],
+        explanation: "Systematic re-evaluation against benchmark tasks and past failure cases confirms the fix works and didn't introduce regressions."
+    },
+    {
+        q: "42. An agent's failure trace shows it had the right instructions and working tools, but it failed because a required environment variable was missing in the CI runner. What type of root cause is this?",
+        options: [
+            "Reasoning error",
+            "Tool schema error",
+            "Context or environment issue",
+            "Prompt injection",
+            "Model hallucination"
+        ],
+        correct: [2],
+        explanation: "A missing CI environment variable is an environment configuration issue rather than a flaw in the agent's reasoning or tool definition."
+    },
+
+    // =========================================================================
+    // Domain 5: Orchestrate multi-agent coordination (Q43 - Q52)
+    // =========================================================================
+    {
+        q: "43. When is a multi-agent architecture preferable to a single monolithic agent?",
+        options: [
+            "For every trivial single-line typo fix",
+            "When a workflow spans distinct specialized roles (e.g., planning, coding, security review, testing) that benefit from separation of concerns, tailored tools, and isolated contexts",
+            "When you want to maximize token usage without improving quality",
+            "When you want to avoid writing any workflow orchestration logic",
+            "When agents should share a single unrestricted admin token"
+        ],
+        correct: [1],
+        explanation: "Multi-agent systems shine when specialized agents operate with focused contexts, tailored toolsets, and clear handoffs across distinct SDLC stages."
+    },
+    {
+        q: "44. You are running two coding agents in parallel on different features within the same repository. How should you configure isolation to prevent them from corrupting each other's work?",
+        options: [
+            "Let both agents commit simultaneously to the same branch",
+            "Assign each agent an isolated workspace/branch, distinct file or module scope where possible, and separate execution runners",
+            "Disable Git locking mechanisms",
+            "Have both agents overwrite the same temporary state file",
+            "Run them without version control"
+        ],
+        correct: [1],
+        explanation: "Dedicated branches, isolated runners, and clear scope boundaries prevent parallel agents from clobbering each other's working trees."
+    },
+    {
+        q: "45. Which of the following are common multi-agent conflicts that orchestration workflows must detect and resolve? (Select all that apply)",
+        options: [
+            "Overlapping code changes to the same files or functions",
+            "Duplicated effort where two agents solve the same issue",
+            "Contradictory outputs or architectural recommendations between agents",
+            "Passing unit tests",
+            "Competing pull requests modifying shared configuration files"
+        ],
+        correct: [0, 1, 2, 4],
+        explanation: "Overlapping edits, duplicated effort, contradictory outputs, and competing PRs are classic multi-agent coordination conflicts."
+    },
+    {
+        q: "46. How should key decisions, handoffs, and outcomes be documented in a multi-agent GitHub workflow to support review and post-hoc analysis?",
+        options: [
+            "Keep handoffs purely in ephemeral in-memory variables",
+            "Record structured handoff artifacts (e.g., JSON/Markdown summaries, linked PRs/issues, workflow logs, and agent identifiers) at each stage boundary",
+            "Overwrite the previous agent's log file when the next agent starts",
+            "Only log the final output of the last agent",
+            "Send handoffs via unlogged private chat messages"
+        ],
+        correct: [1],
+        explanation: "Structured, persisted handoff artifacts and linked GitHub records enable full auditability and post-hoc debugging of multi-agent behavior."
+    },
+    {
+        q: "47. In a sequential multi-agent pipeline (Planner -> Implementer -> Reviewer), the Implementer agent stalls and times out halfway through. What is the best recovery pattern?",
+        options: [
+            "Allow the Reviewer agent to approve the incomplete code anyway",
+            "Detect the stalled/partial execution via timeouts and status checks, roll back or isolate the partial state, and either retry safely or escalate to a human",
+            "Silently ignore the timeout and mark the workflow successful",
+            "Spawn 50 additional Implementer agents simultaneously",
+            "Delete the Planner's artifacts"
+        ],
+        correct: [1],
+        explanation: "Robust multi-agent recovery detects stalled/partial runs, protects state via rollback/isolation, and applies bounded retries or human-in-the-loop escalation."
+    },
+    {
+        q: "48. What is 'degraded behavior' in a multi-agent system? (Select all that apply)",
+        options: [
+            "Agents entering an infinite back-and-forth critique loop without converging",
+            "Increased latency or repeated handoff failures between specialized agents",
+            "Downstream agents receiving malformed or incomplete artifacts from upstream agents",
+            "All agents completing their tasks within SLA and passing all checks",
+            "Silent dropping of constraints across multiple agent handoffs"
+        ],
+        correct: [0, 1, 2, 4],
+        explanation: "Infinite loops, handoff failures, malformed intermediate artifacts, and dropped constraints are all indicators of degraded multi-agent coordination."
+    },
+    {
+        q: "49. You need to add a new Security Review agent into an existing multi-agent PR workflow without disrupting active developer workflows. What is the safest approach?",
+        options: [
+            "Immediately make the new agent a blocking merge gate on all repositories",
+            "Introduce the agent in shadow/advisory mode first, monitor its signals and false-positive rate via logs and artifacts, and promote it to a gated check once validated",
+            "Replace all existing CI tests with the new agent on day one",
+            "Give the new agent write permissions to auto-commit fixes without review",
+            "Deploy it without any observability or logging"
+        ],
+        correct: [1],
+        explanation: "Rolling out new agents in advisory/shadow mode validates accuracy and stability before enforcing them as blocking workflow gates."
+    },
+    {
+        q: "50. When updating, reconfiguring, or replacing an agent inside an active multi-agent workflow, which practices help prevent disruption? (Select all that apply)",
+        options: [
+            "Versioning agent configurations, prompts, and tool contracts",
+            "Maintaining backward-compatible handoff schemas between agents",
+            "Testing changes in a staging branch or canary repository before broad rollout",
+            "Editing production agent prompts directly with no version control",
+            "Having a rollback plan to revert to the previous agent version"
+        ],
+        correct: [0, 1, 2, 4],
+        explanation: "Versioned configs, compatible handoff schemas, staging/canary validation, and rollback plans ensure safe agent lifecycle updates."
+    },
+    {
+        q: "51. Your organization is retiring a legacy Documentation agent from a multi-agent workflow. What must be preserved during retirement?",
+        options: [
+            "The agent's active write tokens indefinitely",
+            "Historical audit logs, past artifacts/commit attributions, and workflow continuity (ensuring downstream jobs don't break on missing handoffs)",
+            "The agent's ability to open new PRs after retirement",
+            "Nothing; all logs and history should be permanently purged",
+            "Unreferenced broken steps in the CI YAML"
+        ],
+        correct: [1],
+        explanation: "Proper retirement revokes active credentials and cleanly updates workflow dependencies while preserving historical auditability and continuity."
+    },
+    {
+        q: "52. Which orchestration pattern uses a central coordinator agent to decompose a task, delegate subtasks to specialist agents, and synthesize their outputs?",
+        options: [
+            "Unstructured broadcast",
+            "Supervisor / Coordinator (hierarchical) orchestration",
+            "Single-prompt monolithic execution",
+            "Manual copy-paste",
+            "Static cron scheduling"
+        ],
+        correct: [1],
+        explanation: "In a supervisor/coordinator pattern, a central orchestrator delegates specialized subtasks, tracks progress, and resolves or synthesizes results."
+    },
+
+    // =========================================================================
+    // Domain 6: Implement guardrails and accountability (Q53 - Q60)
+    // =========================================================================
+    {
+        q: "53. How should an organization determine the appropriate autonomy level for an AI agent?",
+        options: [
+            "Grant full autonomy to every agent regardless of task",
+            "Classify agent actions by operational, security, and compliance risk to right-size human interventions",
+            "Never allow any agent to run automated commands",
+            "Base autonomy solely on the agent's execution speed",
+            "Let each agent choose its own autonomy level at runtime"
+        ],
+        correct: [1],
+        explanation: "Risk-based classification (operational, security, compliance) matches autonomy levels to impact—maximizing speed on low-risk tasks and gating high-risk ones."
+    },
+    {
+        q: "54. Which of the following agent actions typically require explicit human authorization or controlled approval paths? (Select all that apply)",
+        options: [
+            "Deploying changes to a production environment",
+            "Modifying IAM policies, repository security rulesets, or secrets",
+            "Running a read-only linter on a feature branch",
+            "Executing irreversible database schema migrations or data deletions",
+            "Publishing a public package release"
+        ],
+        correct: [0, 1, 3, 4],
+        explanation: "Production deployments, security/IAM changes, irreversible data operations, and public releases carry high operational/compliance risk and require explicit human approval."
+    },
+    {
+        q: "55. How do you preserve execution velocity while maintaining strong security guardrails?",
+        options: [
+            "Require three executive sign-offs for every typo fix",
+            "Automate deterministic policy checks (linters, SAST, secret scanning, branch rules) and minimize manual approvals that do not materially reduce risk",
+            "Disable security scanning on agent-created branches",
+            "Allow agents to approve their own pull requests",
+            "Skip code reviews for all PRs under 500 lines"
+        ],
+        correct: [1],
+        explanation: "Automating repeatable checks and reserving human approvals for genuinely high-risk actions keeps delivery fast without compromising security."
+    },
+    {
+        q: "56. What is the principle of least-privilege access as applied to GitHub agents?",
+        options: [
+            "Granting an agent only the minimum repository, branch, tool, and API permissions required to complete its specific task—and nothing more",
+            "Giving every agent organization owner access so workflows never fail due to permissions",
+            "Sharing a single admin PAT across all agents",
+            "Allowing agents to read all private repositories in the enterprise by default",
+            "Granting write access to .github/workflows for documentation agents"
+        ],
+        correct: [0],
+        explanation: "Least privilege restricts an agent's tokens, tools, and execution context to only what is strictly needed, minimizing potential damage from errors or prompt injection."
+    },
+    {
+        q: "57. An agent attempts to commit a file containing a hardcoded API key and disable a CodeQL workflow. Which GitHub guardrails should block this automatically? (Select all that apply)",
+        options: [
+            "Secret scanning with push protection",
+            "Repository rulesets and CODEOWNERS protecting .github/workflows",
+            "Restricted GITHUB_TOKEN permissions (without workflows: write)",
+            "Increasing the agent's temperature setting",
+            "Mandatory required status checks before merge"
+        ],
+        correct: [0, 1, 2, 4],
+        explanation: "Push protection blocks secrets, rulesets/CODEOWNERS and token scoping prevent unauthorized workflow tampering, and required checks enforce policy before merge."
+    },
+    {
+        q: "58. Why must an agent NOT be allowed to approve and merge its own pull requests?",
+        options: [
+            "GitHub does not allow bots to comment on PRs",
+            "Self-approval eliminates independent verification, violating separation of duties and accountability controls",
+            "It slows down the Git merge algorithm",
+            "It deletes the commit history",
+            "It prevents CI checks from running"
+        ],
+        correct: [1],
+        explanation: "Separation of duties requires an independent human reviewer (or governed policy) to verify agent-authored changes before they enter protected branches."
+    },
+    {
+        q: "59. Which practices align with Responsible AI standards when operating coding agents in enterprise SDLC workflows? (Select all that apply)",
+        options: [
+            "Transparency and attribution of AI-generated code and decisions",
+            "Enforcing data privacy and preventing sensitive data leakage to unauthorized tools",
+            "Blocking actions that violate organizational security, legal, or compliance policies",
+            "Hiding the fact that an agent generated a pull request",
+            "Maintaining clear human accountability for merged production code"
+        ],
+        correct: [0, 1, 2, 4],
+        explanation: "Responsible AI in the SDLC requires transparency, data protection, policy enforcement, and clear human accountability."
+    },
+    {
+        q: "60. You want to prevent an untrusted external issue comment from tricking an autonomous triage agent into running destructive commands (prompt injection). Which defenses should you apply? (Select all that apply)",
+        options: [
+            "Treat external issue/PR text as untrusted data and never pass it directly into shell execution",
+            "Restrict the agent's available tools and permissions to read/label-only for triage tasks",
+            "Enforce deterministic policy checks and human approval gates before any high-impact action",
+            "Give the triage agent full write access so it can fix issues immediately",
+            "Isolate the execution environment and limit network egress"
+        ],
+        correct: [0, 1, 2, 4],
+        explanation: "Defense in depth against prompt injection combines treating external input as untrusted, strict least-privilege tool scoping, isolated environments, and human gates for impactful actions."
+    }
+];
+let current = 0;
+
+function loadQuestion() {
+    const q = quiz[current];
+    document.getElementById("question").innerText = q.q;
+
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+    document.getElementById("feedback").innerText = "";
+    document.getElementById("next-btn").style.display = "none";
+    document.getElementById("submit-btn").style.display = "none";
+
+    const isMulti = q.correct.length > 1;
+
+    q.options.forEach((opt, i) => {
+        if (isMulti) {
+            optionsDiv.innerHTML += `
+                <label class="option">
+                    <input type="checkbox" class="opt" data-index="${i}">
+                    ${opt}
+                </label>
+            `;
+        } else {
+            optionsDiv.innerHTML += `
+                <label class="option">
+                    <input type="radio" name="single" class="opt" data-index="${i}" onclick="checkSingleAnswer(${i})">
+                    ${opt}
+                </label>
+            `;
+        }
+    });
+
+    if (isMulti) {
+        document.getElementById("submit-btn").style.display = "inline-block";
+    }
+}
+
+function checkSingleAnswer(selectedIndex) {
+    const correct = quiz[current].correct;
+
+    if (correct.includes(selectedIndex)) {
+        document.getElementById("feedback").innerText = "Correct!";
+    } else {
+        document.getElementById("feedback").innerText = "Incorrect.";
+    }
+
+    document.getElementById("next-btn").style.display = "inline-block";
+}
+
+function checkMultiAnswer() {
+    const selected = [];
+    document.querySelectorAll(".opt:checked").forEach(cb => {
+        selected.push(parseInt(cb.dataset.index));
+    });
+
+    const correct = [...quiz[current].correct].sort();
+    const chosen = [...selected].sort();
+
+    const isCorrect = JSON.stringify(correct) === JSON.stringify(chosen);
+
+    if (isCorrect) {
+        document.getElementById("feedback").innerText = "Correct!";
+    } else {
+        document.getElementById("feedback").innerText = "Incorrect.";
+    }
+
+    document.getElementById("next-btn").style.display = "inline-block";
+}
+
+function nextQuestion() {
+    current++;
+    if (current >= quiz.length) {
+        document.getElementById("quiz-container").innerHTML = "<h3>Quiz Completed!</h3>";
+        return;
+    }
+    loadQuestion();
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>

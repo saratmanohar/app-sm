@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Agentic AI Quiz Template</title>
+
+<style>
+    body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: #f5f7fa;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        min-height: 100vh;
+    }
+
+    #quiz-container {
+        background: #ffffff;
+        width: 90%;
+        max-width: 700px;
+        margin-top: 40px;
+        padding: 30px;
+        border-radius: 14px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 25px;
+        font-size: 28px;
+        color: #333;
+    }
+
+    .question {
+        font-size: 22px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #222;
+    }
+
+    .option {
+        background: #f9fafc;
+        padding: 12px 15px;
+        border-radius: 10px;
+        margin: 10px 0;
+        border: 1px solid #e3e6ea;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .option:hover {
+        background: #eef2f7;
+        border-color: #d0d7df;
+    }
+
+    input[type="radio"], input[type="checkbox"] {
+        transform: scale(1.3);
+        cursor: pointer;
+    }
+
+    #feedback {
+        margin-top: 20px;
+        font-size: 18px;
+        font-weight: 600;
+        padding: 12px;
+        border-radius: 10px;
+        display: none;
+    }
+
+    #feedback.correct {
+        background: #e6f9e6;
+        color: #2e7d32;
+        border: 1px solid #b6e2b6;
+    }
+
+    #feedback.incorrect {
+        background: #fdeaea;
+        color: #c62828;
+        border: 1px solid #f5b5b5;
+    }
+
+    button {
+        padding: 12px 22px;
+        font-size: 17px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.2s;
+        margin-top: 20px;
+    }
+
+    #submit-btn {
+        background: #0078ff;
+        color: white;
+        display: none;
+    }
+
+    #submit-btn:hover {
+        background: #005fcc;
+    }
+
+    #next-btn {
+        background: #4caf50;
+        color: white;
+        display: none;
+    }
+
+    #next-btn:hover {
+        background: #3e8e41;
+    }
+
+    @media (max-width: 600px) {
+        .question { font-size: 20px; }
+        .option { font-size: 16px; }
+        button { width: 100%; }
+    }
+</style>
+</head>
+
+<body>
+
+<div id="quiz-container">
+    <h2>Agentic AI Quiz</h2>
+
+    <div id="question" class="question"></div>
+    <div id="options"></div>
+
+    <button id="submit-btn" onclick="checkMultiAnswer()">Submit Answer</button>
+
+    <div id="feedback"></div>
+
+    <button id="next-btn" onclick="nextQuestion()">Next</button>
+</div>
+
+<script>
+const quiz = [];
+let current = 0;
+
+function loadQuestion() {
+    const q = quiz[current];
+    document.getElementById("question").innerText = q.q;
+
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+    document.getElementById("feedback").innerText = "";
+    document.getElementById("next-btn").style.display = "none";
+    document.getElementById("submit-btn").style.display = "none";
+
+    const isMulti = q.correct.length > 1;
+
+    q.options.forEach((opt, i) => {
+        if (isMulti) {
+            optionsDiv.innerHTML += `
+                <label class="option">
+                    <input type="checkbox" class="opt" data-index="${i}">
+                    ${opt}
+                </label>
+            `;
+        } else {
+            optionsDiv.innerHTML += `
+                <label class="option">
+                    <input type="radio" name="single" class="opt" data-index="${i}" onclick="checkSingleAnswer(${i})">
+                    ${opt}
+                </label>
+            `;
+        }
+    });
+
+    if (isMulti) {
+        document.getElementById("submit-btn").style.display = "inline-block";
+    }
+}
+
+function checkSingleAnswer(selectedIndex) {
+    const correct = quiz[current].correct;
+
+    if (correct.includes(selectedIndex)) {
+        document.getElementById("feedback").innerText = "Correct!";
+    } else {
+        document.getElementById("feedback").innerText = "Incorrect.";
+    }
+
+    document.getElementById("next-btn").style.display = "inline-block";
+}
+
+function checkMultiAnswer() {
+    const selected = [];
+    document.querySelectorAll(".opt:checked").forEach(cb => {
+        selected.push(parseInt(cb.dataset.index));
+    });
+
+    const correct = [...quiz[current].correct].sort();
+    const chosen = [...selected].sort();
+
+    const isCorrect = JSON.stringify(correct) === JSON.stringify(chosen);
+
+    if (isCorrect) {
+        document.getElementById("feedback").innerText = "Correct!";
+    } else {
+        document.getElementById("feedback").innerText = "Incorrect.";
+    }
+
+    document.getElementById("next-btn").style.display = "inline-block";
+}
+
+function nextQuestion() {
+    current++;
+    if (current >= quiz.length) {
+        document.getElementById("quiz-container").innerHTML = "<h3>Quiz Completed!</h3>";
+        return;
+    }
+    loadQuestion();
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>

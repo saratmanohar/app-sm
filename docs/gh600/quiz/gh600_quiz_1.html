@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Agentic AI Quiz [1]</title>
+
+<style>
+    body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: #f5f7fa;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        min-height: 100vh;
+    }
+
+    #quiz-container {
+        background: #ffffff;
+        width: 90%;
+        max-width: 700px;
+        margin-top: 40px;
+        padding: 30px;
+        border-radius: 14px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 25px;
+        font-size: 28px;
+        color: #333;
+    }
+
+    .question {
+        font-size: 22px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #222;
+    }
+
+    .option {
+        background: #f9fafc;
+        padding: 12px 15px;
+        border-radius: 10px;
+        margin: 10px 0;
+        border: 1px solid #e3e6ea;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .option:hover {
+        background: #eef2f7;
+        border-color: #d0d7df;
+    }
+
+    input[type="radio"], input[type="checkbox"] {
+        transform: scale(1.3);
+        cursor: pointer;
+    }
+
+    #feedback {
+        margin-top: 20px;
+        font-size: 18px;
+        font-weight: 600;
+        padding: 12px;
+        border-radius: 10px;
+        display: none;
+    }
+
+    #feedback.correct {
+        background: #e6f9e6;
+        color: #2e7d32;
+        border: 1px solid #b6e2b6;
+    }
+
+    #feedback.incorrect {
+        background: #fdeaea;
+        color: #c62828;
+        border: 1px solid #f5b5b5;
+    }
+
+    button {
+        padding: 12px 22px;
+        font-size: 17px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.2s;
+        margin-top: 20px;
+    }
+
+    #submit-btn {
+        background: #0078ff;
+        color: white;
+        display: none;
+    }
+
+    #submit-btn:hover {
+        background: #005fcc;
+    }
+
+    #next-btn {
+        background: #4caf50;
+        color: white;
+        display: none;
+    }
+
+    #next-btn:hover {
+        background: #3e8e41;
+    }
+
+    @media (max-width: 600px) {
+        .question { font-size: 20px; }
+        .option { font-size: 16px; }
+        button { width: 100%; }
+    }
+</style>
+</head>
+
+<body>
+
+<div id="quiz-container">
+    <h2>Agentic AI Quiz[1]</h2>
+
+    <div id="question" class="question"></div>
+    <div id="options"></div>
+
+    <button id="submit-btn" onclick="checkMultiAnswer()">Submit Answer</button>
+
+    <div id="feedback"></div>
+
+    <button id="next-btn" onclick="nextQuestion()">Next</button>
+</div>
+
+<script>
+
+const quiz = [
+    {
+        q: "1. Which statement best describes an agentic AI system?",
+        options: [
+            "A system that only generates text responses",
+            "A system that autonomously performs tasks using tools, memory, and reasoning",
+            "A system that replaces all human decision-making",
+            "A system that only executes predefined workflows",
+            "A system that cannot interact with external APIs"
+        ],
+        correct: [1],
+        explanation: "Agentic AI systems autonomously perform tasks using tools, memory, and reasoning."
+    },
+
+    {
+        q: "2. Which of the following are core components of an agentic workflow?",
+        options: [
+            "Planning",
+            "Tool execution",
+            "Human-in-the-loop checkpoints",
+            "Static rule-based branching",
+            "Memory retrieval"
+        ],
+        correct: [0,1,2,4],
+        explanation: "Agentic workflows rely on planning, tool execution, memory, and optional human checkpoints."
+    },
+
+    {
+        q: "3. What is the primary benefit of using structured outputs in agentic systems?",
+        options: [
+            "Faster model inference",
+            "More predictable and machine-readable responses",
+            "Reduced token usage",
+            "Eliminates the need for validation",
+            "Allows models to generate images"
+        ],
+        correct: [1],
+        explanation: "Structured outputs ensure predictable, machine-readable responses."
+    },
+
+    {
+        q: "4. Which scenario best fits the use of a multi-agent architecture?",
+        options: [
+            "A chatbot answering FAQs",
+            "A workflow requiring specialized agents for planning, execution, and validation",
+            "A single model generating summaries",
+            "A static rules engine",
+            "A simple CRUD API"
+        ],
+        correct: [1],
+        explanation: "Multi-agent architectures shine in complex workflows requiring specialization."
+    },
+
+    {
+        q: "5. Which of the following are typical agent roles in a multi-agent system?",
+        options: [
+            "Planner",
+            "Executor",
+            "Evaluator",
+            "Compiler",
+            "Router"
+        ],
+        correct: [0,1,2],
+        explanation: "Planner, executor, and evaluator are common agent roles."
+    },
+
+    {
+        q: "6. What is the main purpose of a planner agent?",
+        options: [
+            "Execute API calls",
+            "Generate step-by-step tasks for other agents",
+            "Validate outputs",
+            "Store long-term memory",
+            "Render UI components"
+        ],
+        correct: [1],
+        explanation: "Planner agents break tasks into actionable steps."
+    },
+
+    {
+        q: "7. Which of the following is a risk of autonomous agents?",
+        options: [
+            "Reduced latency",
+            "Hallucinated tool calls",
+            "Increased model accuracy",
+            "Guaranteed determinism",
+            "Automatic debugging"
+        ],
+        correct: [1],
+        explanation: "Autonomous agents may hallucinate tool calls if not constrained."
+    },
+
+    {
+        q: "8. Which technique reduces hallucinations in agentic systems?",
+        options: [
+            "Tool-use grounding",
+            "Retrieval augmentation",
+            "Strict schema enforcement",
+            "Increasing temperature",
+            "Adding random noise"
+        ],
+        correct: [0,1,2],
+        explanation: "Grounding, retrieval, and schemas reduce hallucinations."
+    },
+
+    {
+        q: "9. Which of the following is true about agent memory?",
+        options: [
+            "It is always stored permanently",
+            "It can include short-term and long-term components",
+            "It cannot include embeddings",
+            "It is only available in GitHub Agents",
+            "It replaces all context windows"
+        ],
+        correct: [1],
+        explanation: "Agent memory includes short-term and long-term components."
+    },
+
+    {
+        q: "10. Which type of memory is best for storing user preferences?",
+        options: [
+            "Ephemeral memory",
+            "Long-term memory",
+            "Tool memory",
+            "Execution logs",
+            "Planning memory"
+        ],
+        correct: [1],
+        explanation: "User preferences belong in long-term memory."
+    },
+
+    {
+        q: "11. GitHub Agents are primarily designed to:",
+        options: [
+            "Replace GitHub Actions",
+            "Provide autonomous workflows integrated with GitHub tools",
+            "Host large language models",
+            "Replace GitHub Copilot",
+            "Execute OS-level commands directly"
+        ],
+        correct: [1],
+        explanation: "GitHub Agents integrate autonomous workflows with GitHub."
+    },
+
+    {
+        q: "12. Which of the following can GitHub Agents call?",
+        options: [
+            "GitHub REST API",
+            "GitHub GraphQL API",
+            "GitHub Actions workflows",
+            "Local system processes",
+            "External APIs"
+        ],
+        correct: [0,1,2,4],
+        explanation: "Agents can call GitHub APIs, Actions, and external APIs."
+    },
+
+    {
+        q: "13. GitHub Agents use which mechanism to interact with GitHub repositories?",
+        options: [
+            "SSH keys",
+            "GitHub App authentication",
+            "OAuth tokens",
+            "Anonymous access",
+            "Local Git credentials"
+        ],
+        correct: [1],
+        explanation: "GitHub Agents authenticate via GitHub Apps."
+    },
+
+    {
+        q: "14. Which of the following is true about GitHub Agent tool definitions?",
+        options: [
+            "Tools must be written in YAML",
+            "Tools must define input and output schemas",
+            "Tools cannot call external APIs",
+            "Tools must be executed manually",
+            "Tools cannot return structured data"
+        ],
+        correct: [1],
+        explanation: "Tools require clear input/output schemas."
+    },
+
+    {
+        q: "15. GitHub Agents can be deployed using:",
+        options: [
+            "GitHub Actions",
+            "GitHub Apps",
+            "GitHub CLI",
+            "GitHub Codespaces",
+            "Azure Functions"
+        ],
+        correct: [0,1],
+        explanation: "Agents run as GitHub Apps and can be deployed via Actions."
+    },
+
+    {
+        q: "16. Which GitHub Agent capability enables autonomous code changes?",
+        options: [
+            "Repo cloning",
+            "Pull request creation",
+            "Issue labeling",
+            "Comment posting",
+            "Branch protection"
+        ],
+        correct: [1],
+        explanation: "Agents can autonomously create pull requests."
+    },
+
+    {
+        q: "17. What is the purpose of the agent manifest?",
+        options: [
+            "Defines the agent’s tools, model, and configuration",
+            "Stores user credentials",
+            "Defines GitHub Actions workflows",
+            "Stores repository secrets",
+            "Defines CI/CD pipelines"
+        ],
+        correct: [0],
+        explanation: "The manifest defines tools, models, and configuration."
+    },
+
+    {
+        q: "18. Which of the following are valid GitHub Agent tool types?",
+        options: [
+            "API tools",
+            "Code editing tools",
+            "Workflow dispatch tools",
+            "Memory tools",
+            "GPU execution tools"
+        ],
+        correct: [0,1,2],
+        explanation: "Agents support API, code editing, and workflow dispatch tools."
+    },
+
+    {
+        q: "19. GitHub Agents can use which models?",
+        options: [
+            "GPT-4.1",
+            "GPT-4o",
+            "OpenAI o1",
+            "Custom fine-tuned models",
+            "Non-LLM models like YOLO"
+        ],
+        correct: [0,1,2,3],
+        explanation: "Agents support OpenAI models and custom fine-tuned models."
+    },
+
+    {
+        q: "20. GitHub Agents can be triggered by:",
+        options: [
+            "Issues",
+            "Pull requests",
+            "Manual invocation",
+            "Scheduled workflows",
+            "GitHub Discussions"
+        ],
+        correct: [0,1,2,3],
+        explanation: "Agents can be triggered by issues, PRs, manual calls, and schedules."
+    },
+
+    {
+        q: "21. Which of the following is NOT a recommended pattern for GitHub Agents?",
+        options: [
+            "Autonomous PR creation",
+            "Multi-step planning",
+            "Direct OS command execution",
+            "Tool-based API calls",
+            "Structured output validation"
+        ],
+        correct: [2],
+        explanation: "Agents should not execute OS commands."
+    },
+
+    {
+        q: "22. GitHub Agents store memory using:",
+        options: [
+            "GitHub Secrets",
+            "GitHub App storage",
+            "Embeddings + vector storage",
+            "Local disk",
+            "GitHub Pages"
+        ],
+        correct: [2],
+        explanation: "Memory uses embeddings and vector storage."
+    },
+
+    {
+        q: "23. GitHub Agents evaluations:",
+        options: [
+            "Require human scoring",
+            "Can be automated using GitHub Actions",
+            "Cannot test tool calls",
+            "Cannot test planning",
+            "Require external frameworks"
+        ],
+        correct: [1],
+        explanation: "Evaluations can be automated using GitHub Actions."
+    },
+
+    {
+        q: "24. GitHub Agents can call GitHub Actions using:",
+        options: [
+            "Workflow dispatch",
+            "SSH",
+            "Local runner",
+            "GitHub Pages",
+            "Codespaces API"
+        ],
+        correct: [0],
+        explanation: "Agents dispatch workflows via the GitHub API."
+    },
+
+    {
+        q: "25. Which of the following is a valid use case for GitHub Agents?",
+        options: [
+            "Real-time OS monitoring",
+            "Autonomous repository maintenance",
+            "Running local GPU workloads",
+            "Hosting web servers",
+            "Replacing CI/CD entirely"
+        ],
+        correct: [1],
+        explanation: "Agents excel at autonomous repo maintenance."
+    },
+
+    {
+        q: "26. The Assistants API enables:",
+        options: [
+            "Model fine-tuning",
+            "Multi-step tool-use workflows",
+            "GPU provisioning",
+            "Database hosting",
+            "Local model execution"
+        ],
+        correct: [1],
+        explanation: "Assistants API supports multi-step tool workflows."
+    },
+
+    {
+        q: "27. Which of the following are valid tool types in the Assistants API?",
+        options: [
+            "Code interpreter",
+            "Retrieval",
+            "Custom API tools",
+            "Memory",
+            "GPU tools"
+        ],
+        correct: [0,1,2],
+        explanation: "Assistants API supports code interpreter, retrieval, and API tools."
+    },
+
+    {
+        q: "28. The Assistants API 'run' object represents:",
+        options: [
+            "A single message",
+            "A full execution cycle including tool calls",
+            "A model configuration",
+            "A memory snapshot",
+            "A repository"
+        ],
+        correct: [1],
+        explanation: "A run represents a full execution cycle."
+    },
+
+    {
+        q: "29. Which of the following is true about the code interpreter tool?",
+        options: [
+            "It can execute Python code",
+            "It can execute JavaScript",
+            "It can modify local files",
+            "It can access the internet",
+            "It can run OS commands"
+        ],
+        correct: [0],
+        explanation: "Code interpreter executes Python in a sandbox."
+    },
+
+    {
+        q: "30. Retrieval in the Assistants API uses:",
+        options: [
+            "SQL queries",
+            "Embeddings + vector search",
+            "Local file scanning",
+            "GitHub indexing",
+            "Browser automation"
+        ],
+        correct: [1],
+        explanation: "Retrieval uses embeddings and vector search."
+    },
+
+    {
+        q: "31. Which of the following improves retrieval accuracy?",
+        options: [
+            "Chunking",
+            "Metadata tagging",
+            "Increasing temperature",
+            "Larger embeddings",
+            "Random sampling"
+        ],
+        correct: [0,1,3],
+        explanation: "Chunking, metadata, and larger embeddings improve retrieval."
+    },
+
+    {
+        q: "32. Assistants API supports which memory types?",
+        options: [
+            "Short-term only",
+            "Long-term only",
+            "Both short-term and long-term",
+            "No memory",
+            "Only tool memory"
+        ],
+        correct: [2],
+        explanation: "Assistants API supports both short-term and long-term memory."
+    },
+
+    {
+        q: "33. Which of the following is true about function calling?",
+        options: [
+            "Models hallucinate less when using function schemas",
+            "Functions must return plain text",
+            "Functions cannot call external APIs",
+            "Functions must be executed manually",
+            "Functions cannot return JSON"
+        ],
+        correct: [0],
+        explanation: "Function schemas reduce hallucinations."
+    },
+
+    {
+        q: "34. Which of the following is a benefit of using JSON mode?",
+        options: [
+            "Allows arbitrary text",
+            "Enforces strict structured output",
+            "Reduces latency",
+            "Enables image generation",
+            "Removes need for validation"
+        ],
+        correct: [1],
+        explanation: "JSON mode enforces strict structured output."
+    },
+
+    {
+        q: "35. Which of the following are valid model families for Assistants API?",
+        options: [
+            "GPT-4.1",
+            "GPT-4o",
+            "o1",
+            "o3-mini",
+            "DALL·E"
+        ],
+        correct: [0,1,2,3],
+        explanation: "Assistants API supports GPT-4.1, GPT-4o, o1, and o3-mini."
+    },
+
+    {
+        q: "36. Which of the following is true about the messages API?",
+        options: [
+            "It replaces the Assistants API",
+            "It provides lower-level control over tool calls",
+            "It cannot call tools",
+            "It cannot store memory",
+            "It only supports text models"
+        ],
+        correct: [1],
+        explanation: "Messages API gives lower-level control over tool calls."
+    },
+
+    {
+        q: "37. Which of the following is a limitation of the Assistants API?",
+        options: [
+            "Cannot run multi-step workflows",
+            "Cannot store long-term memory",
+            "Cannot execute arbitrary OS commands",
+            "Cannot call external APIs",
+            "Cannot use embeddings"
+        ],
+        correct: [2],
+        explanation: "Assistants API cannot execute OS commands."
+    },
+
+    {
+        q: "38. Which of the following is true about tool call reasoning?",
+        options: [
+            "Models decide when to call tools",
+            "Tools must be manually triggered",
+            "Tools cannot return structured data",
+            "Tools replace model reasoning",
+            "Tools run before model inference"
+        ],
+        correct: [0],
+        explanation: "Models autonomously decide when to call tools."
+    },
+
+    {
+        q: "39. Which of the following is a recommended pattern for Assistants API workflows?",
+        options: [
+            "Planner → Executor → Evaluator",
+            "Strict schema validation",
+            "Tool-use grounding",
+            "Random sampling",
+            "High-temperature generation"
+        ],
+        correct: [0,1,2],
+        explanation: "Planning, schemas, and grounding are recommended."
+    },
+
+    {
+        q: "40. Which of the following is true about Assistants API evaluations?",
+        options: [
+            "They require external frameworks",
+            "They can test tool-use correctness",
+            "They cannot test planning",
+            "They cannot test structured outputs",
+            "They require human scoring"
+        ],
+        correct: [1],
+        explanation: "Evaluations can test tool-use correctness."
+    },
+
+    {
+        q: "41. Which of the following is a security risk in agentic systems?",
+        options: [
+            "Strict schema validation",
+            "Unrestricted tool execution",
+            "Retrieval augmentation",
+            "Low temperature",
+            "JSON mode"
+        ],
+        correct: [1],
+        explanation: "Unrestricted tool execution is dangerous."
+    },
+
+    {
+        q: "42. Which technique reduces prompt injection?",
+        options: [
+            "Output validation",
+            "Tool-use restrictions",
+            "Retrieval filtering",
+            "Increasing temperature",
+            "Allowing arbitrary user instructions"
+        ],
+        correct: [0,1,2],
+        explanation: "Validation, restrictions, and filtering reduce injection."
+    },
+	{
+    q: "43. Which of the following is a recommended pattern for autonomous agents?",
+    options: [
+        "Unlimited tool access",
+        "Human-in-the-loop checkpoints",
+        "No logging",
+        "No memory",
+        "Random tool execution"
+    ],
+    correct: [1],
+    explanation: "Human-in-the-loop checkpoints help ensure safe autonomous behavior."
+},
+
+{
+    q: "44. Which of the following is a benefit of agentic planning?",
+    options: [
+        "Reduces the need for tools",
+        "Breaks complex tasks into manageable steps",
+        "Eliminates model hallucinations entirely",
+        "Removes the need for validation",
+        "Allows models to run OS commands"
+    ],
+    correct: [1],
+    explanation: "Planning decomposes complex tasks into smaller, manageable steps."
+},
+
+{
+    q: "45. Which of the following is true about agent evaluation?",
+    options: [
+        "It ensures agents behave as expected",
+        "It replaces human testing entirely",
+        "It cannot test tool calls",
+        "It cannot test planning",
+        "It is optional and rarely used"
+    ],
+    correct: [0],
+    explanation: "Evaluation ensures agents behave correctly and safely."
+},
+
+{
+    q: "46. Which of the following is a common failure mode in agentic systems?",
+    options: [
+        "Overly strict schemas",
+        "Tool hallucinations",
+        "Low temperature",
+        "High accuracy",
+        "Deterministic planning"
+    ],
+    correct: [1],
+    explanation: "Agents may hallucinate tool calls if not properly constrained."
+},
+
+{
+    q: "47. Which technique improves agent reliability?",
+    options: [
+        "Schema enforcement",
+        "Tool-use grounding",
+        "Retrieval augmentation",
+        "Increasing randomness",
+        "Removing validation"
+    ],
+    correct: [0,1,2],
+    explanation: "Schemas, grounding, and retrieval improve reliability."
+},
+
+{
+    q: "48. Which of the following is true about multi-agent collaboration?",
+    options: [
+        "Agents can pass structured outputs to each other",
+        "Agents cannot share memory",
+        "Agents must run sequentially",
+        "Agents cannot validate each other",
+        "Agents cannot specialize"
+    ],
+    correct: [0],
+    explanation: "Agents can pass structured outputs to collaborate effectively."
+},
+
+{
+    q: "49. Which of the following is a benefit of agent specialization?",
+    options: [
+        "Reduces overall complexity",
+        "Improves accuracy and reliability",
+        "Eliminates need for planning",
+        "Allows agents to run OS commands",
+        "Removes need for tool calls"
+    ],
+    correct: [1],
+    explanation: "Specialized agents improve accuracy and reliability."
+},
+
+{
+    q: "50. Which of the following is true about agent autonomy?",
+    options: [
+        "Agents should have unrestricted access to all tools",
+        "Autonomy must be balanced with safety constraints",
+        "Agents cannot operate without human supervision",
+        "Autonomy eliminates hallucinations",
+        "Autonomy removes need for schemas"
+    ],
+    correct: [1],
+    explanation: "Autonomy must be balanced with safety and constraints."
+},
+
+{
+    q: "51. Which of the following is a recommended pattern for tool design?",
+    options: [
+        "Clear input schemas",
+        "Clear output schemas",
+        "Ambiguous parameters",
+        "Hidden side effects",
+        "Unrestricted execution"
+    ],
+    correct: [0,1],
+    explanation: "Tools should have clear input and output schemas."
+},
+
+{
+    q: "52. Which of the following is true about agent memory?",
+    options: [
+        "Memory improves personalization",
+        "Memory reduces hallucinations",
+        "Memory can store embeddings",
+        "Memory replaces context windows",
+        "Memory cannot store structured data"
+    ],
+    correct: [0,1,2],
+    explanation: "Memory improves personalization, reduces hallucinations, and stores embeddings."
+},
+
+{
+    q: "53. Which of the following is a valid use case for long-term memory?",
+    options: [
+        "Storing temporary tool results",
+        "Storing user preferences",
+        "Storing conversation history",
+        "Storing ephemeral planning steps",
+        "Storing model weights"
+    ],
+    correct: [1],
+    explanation: "Long-term memory stores stable information like user preferences."
+},
+
+{
+    q: "54. Which of the following is true about retrieval-augmented agents?",
+    options: [
+        "They can access external knowledge sources",
+        "They rely solely on model parameters",
+        "They cannot use embeddings",
+        "They cannot store documents",
+        "They cannot perform vector search"
+    ],
+    correct: [0],
+    explanation: "Retrieval-augmented agents access external knowledge via embeddings."
+},
+
+{
+    q: "55. Which of the following improves agent safety?",
+    options: [
+        "Tool-use restrictions",
+        "Human-in-the-loop checkpoints",
+        "Output validation",
+        "Removing schemas",
+        "Increasing temperature"
+    ],
+    correct: [0,1,2],
+    explanation: "Restrictions, checkpoints, and validation improve safety."
+},
+
+{
+    q: "56. Which of the following is true about structured outputs?",
+    options: [
+        "They reduce ambiguity",
+        "They improve tool-call reliability",
+        "They eliminate hallucinations entirely",
+        "They remove need for validation",
+        "They allow arbitrary text"
+    ],
+    correct: [0,1],
+    explanation: "Structured outputs reduce ambiguity and improve reliability."
+},
+
+{
+    q: "57. Which of the following is a benefit of multi-step reasoning?",
+    options: [
+        "Improves planning accuracy",
+        "Reduces hallucinations",
+        "Allows decomposition of complex tasks",
+        "Removes need for tools",
+        "Eliminates errors entirely"
+    ],
+    correct: [0,1,2],
+    explanation: "Multi-step reasoning improves planning and reduces hallucinations."
+},
+
+{
+    q: "58. Which of the following is true about agent tool calls?",
+    options: [
+        "Models decide when to call tools",
+        "Tools must be manually triggered",
+        "Tools cannot return structured data",
+        "Tools replace model reasoning",
+        "Tools run before model inference"
+    ],
+    correct: [0],
+    explanation: "Models autonomously decide when to call tools."
+},
+
+{
+    q: "59. Which of the following is a recommended pattern for agent validation?",
+    options: [
+        "Check structured outputs",
+        "Check tool-call correctness",
+        "Check planning accuracy",
+        "Ignore errors",
+        "Allow arbitrary outputs"
+    ],
+    correct: [0,1,2],
+    explanation: "Validation checks outputs, tool calls, and planning."
+},
+
+{
+    q: "60. Which of the following is true about agentic AI systems?",
+    options: [
+        "They combine reasoning, planning, and tool execution",
+        "They cannot use external APIs",
+        "They replace all human decision-making",
+        "They only generate text",
+        "They cannot store memory"
+    ],
+    correct: [0],
+    explanation: "Agentic systems combine reasoning, planning, and tool execution."
+}
+
+    // Continue adding all 60 questions here in the same format...
+];
+let current = 0;
+
+function loadQuestion() {
+    const q = quiz[current];
+    document.getElementById("question").innerText = q.q;
+
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+    document.getElementById("feedback").innerText = "";
+    document.getElementById("next-btn").style.display = "none";
+    document.getElementById("submit-btn").style.display = "none";
+
+    const isMulti = q.correct.length > 1;
+
+    q.options.forEach((opt, i) => {
+        if (isMulti) {
+            optionsDiv.innerHTML += `
+                <label class="option">
+                    <input type="checkbox" class="opt" data-index="${i}">
+                    ${opt}
+                </label>
+            `;
+        } else {
+            optionsDiv.innerHTML += `
+                <label class="option">
+                    <input type="radio" name="single" class="opt" data-index="${i}" onclick="checkSingleAnswer(${i})">
+                    ${opt}
+                </label>
+            `;
+        }
+    });
+
+    if (isMulti) {
+        document.getElementById("submit-btn").style.display = "inline-block";
+    }
+}
+
+function checkSingleAnswer(selectedIndex) {
+    const correct = quiz[current].correct;
+
+    if (correct.includes(selectedIndex)) {
+        document.getElementById("feedback").innerText = "Correct!";
+    } else {
+        document.getElementById("feedback").innerText = "Incorrect.";
+    }
+
+    document.getElementById("next-btn").style.display = "inline-block";
+}
+
+function checkMultiAnswer() {
+    const selected = [];
+    document.querySelectorAll(".opt:checked").forEach(cb => {
+        selected.push(parseInt(cb.dataset.index));
+    });
+
+    const correct = [...quiz[current].correct].sort();
+    const chosen = [...selected].sort();
+
+    const isCorrect = JSON.stringify(correct) === JSON.stringify(chosen);
+
+    if (isCorrect) {
+        document.getElementById("feedback").innerText = "Correct!";
+    } else {
+        document.getElementById("feedback").innerText = "Incorrect.";
+    }
+
+    document.getElementById("next-btn").style.display = "inline-block";
+}
+
+function nextQuestion() {
+    current++;
+    if (current >= quiz.length) {
+        document.getElementById("quiz-container").innerHTML = "<h3>Quiz Completed!</h3>";
+        return;
+    }
+    loadQuestion();
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
