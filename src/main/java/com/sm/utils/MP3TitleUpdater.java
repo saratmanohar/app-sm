@@ -17,7 +17,7 @@ import java.util.stream.Stream;
 
 public class MP3TitleUpdater {
     public static void main(String[] args) {
-        String targetDirectory = args.length > 0 ? args[0] : "C:\\Users\\Sarath\\Downloads\\Music\\CAR_USB\\4_Dhruv Selections";
+        String targetDirectory = args.length > 0 ? args[0] : "E:\\Music\\3_Malayalam\\100 MALAYALAM"; 
         Path startPath = Paths.get(targetDirectory);
 
         if (!Files.exists(startPath) || !Files.isDirectory(startPath)) {
@@ -99,6 +99,8 @@ public class MP3TitleUpdater {
             // 5. Apply the filename as the Title
             String fullFileName = file.getFileName().toString();
             String newTitle = fullFileName.replaceAll("(?i)\\.mp3$", "");
+            // Remove YouTube ID in brackets at the end (e.g., [dQw4w9WgXcQ])
+            newTitle = newTitle.replaceAll("\\s*\\[[^\\]]+\\]\\s*$", "");
             freshTag.setField(FieldKey.TITLE, newTitle);
 
             // 6. Restore the preserved fields if they weren't blank

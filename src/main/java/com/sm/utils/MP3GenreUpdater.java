@@ -15,10 +15,10 @@ public class MP3GenreUpdater {
 
     public static void main(String[] args) {
         // Change these to your actual directory path and desired genre
-        String targetDirectory = "C:\\Users\\Sarath\\Downloads\\Music\\CAR_USB\\6_Others"; 
+        String targetDirectory = "E:\\Music\\3_Malayalam\\100 MAL"; 
         //F:\Music\5_Global
         //C:\Users\Sarath\Downloads\Music\CAR_USB\5_Global
-        String newGenre = "Tamil & Others"; 
+        String newGenre = "100 MAL"; // Desired genre to set
 
         Path startPath = Paths.get(targetDirectory);
 
