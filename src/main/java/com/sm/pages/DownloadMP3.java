@@ -17,6 +17,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
@@ -40,14 +42,15 @@ public class DownloadMP3 {
 	
 	String currentPlayListURL;
     static boolean lastDownloadStatus;
+	static Map<String,String> longLists = new HashMap<String,String>();
+
     
 
     public void downloadMP3() throws Exception {
     	
     	Map<String,String> playLists = new LinkedHashMap<String,String>();
-    	playLists.put("MAL Top 145", "file.txt");
     	
-//    	playLists.put("Name", "MusicPlayList");
+    	playLists.put("New Music Malayalam", "https://music.youtube.com/playlist?list=RDCLAK5uy_kyttsX1y1cRq3B6X-ohiJJHwxkCArzPds");
 //    	playLists.put("Name", "MusicPlayList");
     	
     	
@@ -59,8 +62,13 @@ public class DownloadMP3 {
     	}
     	System.out.println("ALL DONE");
     	WebDriverFactory.quitDriver();
+		
     }
     
+	//write a method to capture all youtube song ids from already downloaded mp3 files in the download folder and return List of song ids
+	//SOng ids are in format songname_[dFCu3Jbh004].mp3
+	
+	
 
     Map<String,String> captureListYTMusicURLs(String listUrl){
     	
@@ -68,20 +76,58 @@ public class DownloadMP3 {
     	driver.get(listUrl);
     	hardWait(10000);
     	
-    	String xpath = "//div[@class='style-scope ytmusic-playlist-shelf-renderer']//div[@class='title-column style-scope ytmusic-responsive-list-item-renderer']//a[@class='yt-simple-endpoint style-scope yt-formatted-string']";
+		List<String> downloadedIds = captureDownloadedYoutubeIds("C:\\Users\\Sarath\\eclipse-selenium4\\app-sm\\Downloads\\MultipleLists");
+
+		String xpath = "//div[@class='style-scope ytmusic-playlist-shelf-renderer']//div[@class='title-column style-scope ytmusic-responsive-list-item-renderer']//a[@class='yt-simple-endpoint style-scope yt-formatted-string']";
     	List<WebElement> list = driver.findElements(By.xpath(xpath));
-    	
+    	int total = 0;
     	for(int i=0;i<list.size();i++) {
     		String item = list.get(i).getAttribute("href").split("&list=")[0];
     		System.out.println(list.get(i).getText() + ": "+ item);
-    		allItems.put(list.get(i).getText(),item);
-    		if(i==list.size()-2) {
+
+			//check if the song id is already downloaded, if yes then skip it
+			boolean contains = false;
+			try{
+				String songId = item.split("watch\\?v=")[1];
+				contains = downloadedIds.contains(songId);
+			} catch (Exception e) {
+				if(!item.contains("/podcast/")) {
+					//some time id comes in format https://music.youtube.com/podcast/6Gto7AXWjLE
+					String songId = item.split("/")[item.split("/").length-1];
+					contains = downloadedIds.contains(songId);
+				} else {
+					contains = true;
+				}
+			}
+
+    		if(!contains) {
+    			allItems.put(list.get(i).getText(),item);
+    		}
+
+    		if(i==list.size()-1) {
     			JavascriptExecutor js = (JavascriptExecutor) driver;
             	js.executeScript("arguments[0].scrollIntoView(true);", list.get(i));
             	hardWait(10000);
     			list = driver.findElements(By.xpath(xpath));
+				total = list.size();
     		}
     	}
+
+		downloadedIds.clear();
+		downloadedIds = null;
+		System.out.println("Total items in the list: "+allItems.size());
+		System.out.println("Total items in the list before removing already downloaded: "+total);
+		if(allItems.size()>0) {
+			try {
+				List<String> lines = new ArrayList<>();
+				for (Map.Entry<String, String> entry : allItems.entrySet()) {
+					lines.add(entry.getKey() + "," + entry.getValue());
+				}
+				Files.write(Paths.get("C:\\Users\\Sarath\\eclipse-selenium4\\app-sm\\Downloads\\MultipleLists\\allItems.txt"), lines);
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+		}
     	return allItems;
     }
     
@@ -114,18 +160,32 @@ public class DownloadMP3 {
     	if(currentPlayListURL.startsWith("https://music.youtube"))
     		allItems = captureListYTMusicURLs(currentPlayListURL);
     	else 
-    		//allItems = captureListYTURLs();
-    		allItems = captureListFromFile("file.txt");
+    		allItems = captureListYTURLs();
+    		//allItems = captureListFromFile("file.txt");
     	
     	for (Map.Entry<String, String> entry : allItems.entrySet()) {
     	    String name = entry.getKey();
     	    String url = entry.getValue();
     	    System.out.println(name + ": " + y2Mate3(url, name));
     	}
+
+		//write items from longLists to a file in the format name,url
+		if(longLists.size()>0) {
+			try {
+				List<String> lines = new ArrayList<>();
+				for (Map.Entry<String, String> entry : longLists.entrySet()) {
+					lines.add(entry.getKey() + "," + entry.getValue());
+				}
+				Files.write(Paths.get("C:\\Users\\Sarath\\eclipse-selenium4\\app-sm\\Downloads\\MultipleLists\\longLists.txt"), lines);
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+		}
+
     	System.out.println("DONE for List: "+listName);
     	FileHandler.sequentialFolderCopy(WebDriverFactory.getDownloadPath(), listName);
     }
-    
+
     public boolean y2Mate3(String videoUrl,String expName) throws Exception {
     	boolean success = false;
     	try {
@@ -135,12 +195,11 @@ public class DownloadMP3 {
 	    	driver.findElement(By.xpath("//input[@aria-label='YouTube video URL or search term']")).sendKeys(videoUrl);
 	    	driver.findElement(By.xpath("//button[@class='search-bar-btn search-button']")).click();
 	    	hardWait(4000);
-	    	for(int i=0; i<30 && driver.findElements(By.xpath("//button[@class='result-card__btn download-form__btn']")).size()==0;i++) {
+	    	for(int i=0; i<3 && driver.findElements(By.xpath("//button[@class='result-card__btn download-form__btn']")).size()==0;i++) {
 	    		if(isDisplayed("//*[text()='No results found. Try a different search.']")) {
 	    			driver.findElement(By.xpath("//button[@class='search-bar-btn search-button']")).click();
-	    			hardWait(2000);
 	    		}
-	    		hardWait(2000);
+	    		hardWait(3000);
 	    	}
 	    	
 	    	String title = clickY2Mate3MatchingResult(expName);
@@ -152,6 +211,10 @@ public class DownloadMP3 {
 	    	driver.findElement(By.xpath("//*[@class='convert_btn']")).click();
 	    	for(int i=0; i<10 && driver.findElements(By.xpath("//div[@per='100%']")).size()==0;i++) {
 	    		hardWait(3000);
+				if(isDisplayed("//*[text()='Video duration too long or unable to fetch.']")) {
+					longLists.put(title, videoUrl);
+					//return false;	
+				}
 	    	}
 	    	
 	    	driver.findElement(By.xpath("//div[@class='download_btn']/a")).click();
@@ -461,5 +524,39 @@ public class DownloadMP3 {
             
             return allItems;
         }
+
+		/**
+		 * Scans the download folder for .mp3 files and extracts YouTube song IDs
+		 * found inside square brackets in filenames, e.g. songname_[dFCu3Jbh004].mp3
+		 * Returns a list of unique IDs in the order found.
+		 */
+		public List<String> captureDownloadedYoutubeIds(String folderPath) {
+			List<String> ids = new ArrayList<>();
+			File folder = new File(folderPath);
+
+			// Verify path validity
+			if (!folder.exists() || !folder.isDirectory()) {
+				System.err.println("Invalid directory path: " + folderPath);
+				return ids;
+			}
+
+			File[] files = folder.listFiles();
+			if (files == null) {
+				return ids;
+			}
+
+			// Regex targets [ID].mp3 at the end of the filename
+			Pattern pattern = Pattern.compile("\\[([^\\]]+)\\]\\.mp3$");
+
+			for (File file : files) {
+				if (file.isFile()) {
+					Matcher matcher = pattern.matcher(file.getName());
+					if (matcher.find()) {
+						ids.add(matcher.group(1));
+					}
+				}
+			}
+			return ids;
+		}
 
 }
